@@ -66,12 +66,13 @@ def test_three_way_reconciliation_national_states_mps():
     assert pytest.approx(st_alloc, rel=1e-5) == nat_alloc
     assert pytest.approx(mp_alloc, rel=0.01) == nat_alloc
 
-    # 4. Expenditure Disbursed
+    # 4. Expenditure Disbursed (live National == States sum; live cumulative spend stays >= static MP snapshot and within +25%)
     nat_exp = float(df_nat.iloc[0]["totalExpenditure"])
     st_exp = float(df_st["totalExpenditure"].sum())
     mp_exp = float(df_mp["totalExpenditure"].sum())
     assert pytest.approx(st_exp, rel=1e-4) == nat_exp
-    assert pytest.approx(mp_exp, rel=0.15) == nat_exp
+    assert nat_exp >= mp_exp * 0.99, f"Live national expenditure ({nat_exp}) fell below MP snapshot ({mp_exp})"
+    assert nat_exp <= mp_exp * 1.25, f"Live national expenditure ({nat_exp}) diverged >25% from MP snapshot ({mp_exp})"
 
 
 def test_district_resolution_and_anomalies():

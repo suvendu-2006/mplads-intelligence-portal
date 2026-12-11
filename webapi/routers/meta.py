@@ -49,7 +49,17 @@ def list_cpwd_benchmarks():
     return EnvelopeResponse(data=records, meta=None, warnings=[])
 
 from pathlib import Path
+from datetime import datetime
 from webapi.config import OVERVIEW_DIR, BASE_DIR
+
+
+def _format_as_of_label(date_str: str) -> str:
+    """Convert DD/MM/YYYY sync date into 'Month YYYY' display label."""
+    try:
+        return datetime.strptime(date_str.strip(), "%d/%m/%Y").strftime("%B %Y")
+    except ValueError:
+        return "December 2026"
+
 
 @router.get("/meta/last-updated")
 def get_last_updated():
@@ -65,10 +75,11 @@ def get_last_updated():
             with open(meta_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 inner = data.get("data", {})
+                last_updated = inner.get("lastUpdated", "11/12/2026")
                 return EnvelopeResponse(
                     data={
-                        "last_updated": inner.get("lastUpdated", "18/11/2026"),
-                        "as_of_label": "November 2026",
+                        "last_updated": last_updated,
+                        "as_of_label": _format_as_of_label(last_updated),
                         "source": inner.get("source", "Official MPLADS Portal API"),
                         "data_quality": inner.get("dataQuality", 98),
                         "total_records": inner.get("totalRecords", 294155)
@@ -80,8 +91,8 @@ def get_last_updated():
             pass
     return EnvelopeResponse(
         data={
-            "last_updated": "18/11/2026",
-            "as_of_label": "November 2026",
+            "last_updated": "11/12/2026",
+            "as_of_label": "December 2026",
             "source": "Official MPLADS Portal API",
             "schema_version": "2.1.0"
         },

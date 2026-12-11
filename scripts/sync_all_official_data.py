@@ -15,7 +15,15 @@ import urllib.request
 import json
 import re
 import os
+import ssl
+from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor
+
+try:
+    import certifi
+    _SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
+except ImportError:
+    _SSL_CONTEXT = ssl.create_default_context()
 
 UT_LIST = {
     'Andaman And Nicobar Islands',
@@ -42,7 +50,7 @@ def fetch_tiles(uname, retries=3):
     req = urllib.request.Request(url, data=payload, headers={'Content-Type': 'application/json; charset=utf-8'})
     for attempt in range(retries):
         try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
+            with urllib.request.urlopen(req, timeout=20, context=_SSL_CONTEXT) as resp:
                 return json.loads(resp.read().decode('utf-8', errors='replace'))
         except Exception as e:
             if attempt < retries - 1:
@@ -53,7 +61,7 @@ def fetch_tiles(uname, retries=3):
 def get_states_list():
     url = 'https://www.mplads.mospi.gov.in/rest/PreLoginDashboardData/getStateData'
     req = urllib.request.Request(url, data=b'{}', headers={'Content-Type': 'application/json; charset=utf-8'})
-    with urllib.request.urlopen(req, timeout=15) as resp:
+    with urllib.request.urlopen(req, timeout=15, context=_SSL_CONTEXT) as resp:
         return json.loads(resp.read().decode('utf-8', errors='replace'))
 
 def main():
@@ -389,7 +397,7 @@ def main():
         "success": True,
         "data": {
             "source": "Official MPLADS Portal API",
-            "lastUpdated": "18/11/2026",
+            "lastUpdated": datetime.now().strftime("%d/%m/%Y"),
             "nextUpdate": "in 24 hours",
             "totalRecords": 294155,
             "dataQuality": 98,

@@ -1608,8 +1608,8 @@ export const dictionary: Record<string, Partial<Record<LangMode, string>>> = {
     sa: 'साङ्ख्यिकी-कार्यक्रमकार्यान्वयनमन्त्रालयम् (MoSPI)',
   },
   'footer.audited_data': {
-    en: 'Audited Data as of Nov 2026',
-    hi: 'नवंबर 2026 तक का लेखापरीक्षित डेटा',
+    en: 'Audited Data as of Dec 2026',
+    hi: 'दिसंबर 2026 तक का लेखापरीक्षित डेटा',
     bn: 'নভেম্বর ২০২৬ পর্যন্ত নিরীক্ষিত তথ্য',
     te: 'నవంబర్ 2026 నాటికి ఆడిట్ చేయబడిన డేటా',
     mr: 'नोव्हेंबर २०२६ पर्यंतचा लेखापरीक्षित डेटा',
