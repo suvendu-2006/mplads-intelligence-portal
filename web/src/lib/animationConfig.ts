@@ -10,11 +10,11 @@ export const ANIMATION_CONFIG = {
   duration: {
     instant: 0,
     fast: 120,        // Hover states, tooltips
-    base: 220,        // Standard transitions
-    slow: 350,        // Card entries
-    bar: 750,         // Bar chart visible growth from zero
-    pie: 800,         // Pie chart full sweep from zero
-    area: 1100,       // Area chart sweep from zero (silky smooth)
+    base: 200,        // Standard transitions
+    slow: 280,        // Card entries
+    bar: 420,         // Bar chart crisp growth
+    pie: 450,         // Pie chart crisp sweep
+    area: 480,        // Area chart crisp sweep
   },
 
   /**

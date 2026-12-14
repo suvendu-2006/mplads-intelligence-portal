@@ -88,12 +88,13 @@ function AnimatedDonutValue({ value, prefix = '', suffix = '' }: { value: number
   useEffect(() => {
     if (!spanRef.current) return
     const finalStr = toNativeDigits(value.toLocaleString('en-IN'), lang)
-    if (prevValRef.current === value) {
+    if (prevValRef.current === null || prevValRef.current === value) {
+      prevValRef.current = value
       spanRef.current.textContent = finalStr
       return
     }
 
-    const startVal = prevValRef.current ?? 0
+    const startVal = prevValRef.current
     prevValRef.current = value
 
     if (typeof window === 'undefined' || !window.requestAnimationFrame || value === 0 || startVal === value) {
@@ -101,7 +102,7 @@ function AnimatedDonutValue({ value, prefix = '', suffix = '' }: { value: number
       return
     }
 
-    const duration = 750
+    const duration = 380
     const startTime = performance.now()
     let frameId: number
 
@@ -147,12 +148,13 @@ function AnimatedDonutPercent({ value }: { value: number }) {
   useEffect(() => {
     if (!spanRef.current) return
     const finalStr = `${toNativeDigits(value.toFixed(1), lang)}%`
-    if (prevValRef.current === value) {
+    if (prevValRef.current === null || prevValRef.current === value) {
+      prevValRef.current = value
       spanRef.current.textContent = finalStr
       return
     }
 
-    const startVal = prevValRef.current ?? 0
+    const startVal = prevValRef.current
     prevValRef.current = value
 
     if (typeof window === 'undefined' || !window.requestAnimationFrame || value === 0 || startVal === value) {
@@ -160,7 +162,7 @@ function AnimatedDonutPercent({ value }: { value: number }) {
       return
     }
 
-    const duration = 750
+    const duration = 380
     const startTime = performance.now()
     let frameId: number
 
@@ -190,50 +192,24 @@ function AnimatedDonutPercent({ value }: { value: number }) {
 }
 
 /**
- * Viewport-triggered Multi-Year Allocation vs Spend Trend Area Chart
- * Runs a silky 1100ms sweep animation only when scrolled into view
+ * Memoized Multi-Year Allocation vs Spend Trend Area Chart
+ * Uses stable memoized data to eliminate scroll/reload remount flicker
  */
-function TrendAreaChart({
-  yearlyTrendData,
-  chartTheme,
-  lang,
-  t
-}: {
+const TrendAreaChart: React.FC<{
   yearlyTrendData: any[]
   chartTheme: any
   lang: LangMode
   t: (key: string) => string
-}) {
-  const [animKey, setAnimKey] = useState(0)
-  const hasTriggeredRef = React.useRef(false)
-  const ref = React.useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el || hasTriggeredRef.current) return
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasTriggeredRef.current) {
-          hasTriggeredRef.current = true
-          // Re-trigger the smooth sweep animation right when entering view
-          setAnimKey(prev => prev + 1)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.1, rootMargin: '60px 0px 60px 0px' }
-    )
-
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-
+}> = React.memo(({
+  yearlyTrendData,
+  chartTheme,
+  lang,
+  t
+}) => {
   return (
-    <div ref={ref} className="h-60 w-full chart-container">
+    <div className="h-60 w-full chart-container">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
-          key={`trend-area-${animKey}`}
           data={yearlyTrendData}
           margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
         >
@@ -269,7 +245,7 @@ function TrendAreaChart({
             fillOpacity={1}
             fill="url(#spentGrad)"
             isAnimationActive={true}
-            animationDuration={850}
+            animationDuration={ANIMATION_CONFIG.duration.area}
             animationEasing="ease-out"
             animationBegin={0}
             dot={{ r: 4, fill: '#0284C7' }}
@@ -284,7 +260,7 @@ function TrendAreaChart({
       </ResponsiveContainer>
     </div>
   )
-}
+})
 
 /**
  * Isolated, memoized Sectoral Expenditure Pie Chart
@@ -707,22 +683,22 @@ export const NationalDashboard: React.FC = () => {
   const { t, lang } = useTranslation()
   const [national, setNational] = useState<any>(() => {
     try {
-      const saved = (typeof window !== 'undefined' && localStorage.getItem('cached_nat_data')) ||
-                    (typeof window !== 'undefined' && sessionStorage.getItem('cached_nat_data'))
+      const saved = (typeof window !== 'undefined' && localStorage.getItem('cached_nat_data_v4')) ||
+                    (typeof window !== 'undefined' && sessionStorage.getItem('cached_nat_data_v4'))
       return saved ? JSON.parse(saved) : DEFAULT_NATIONAL
     } catch { return DEFAULT_NATIONAL }
   })
   const [analytics, setAnalytics] = useState<any>(() => {
     try {
-      const saved = (typeof window !== 'undefined' && localStorage.getItem('cached_nat_analytics')) ||
-                    (typeof window !== 'undefined' && sessionStorage.getItem('cached_nat_analytics'))
+      const saved = (typeof window !== 'undefined' && localStorage.getItem('cached_nat_analytics_v4')) ||
+                    (typeof window !== 'undefined' && sessionStorage.getItem('cached_nat_analytics_v4'))
       return saved ? JSON.parse(saved) : DEFAULT_ANALYTICS
     } catch { return DEFAULT_ANALYTICS }
   })
   const [states, setStates] = useState<any[]>(() => {
     try {
-      const saved = (typeof window !== 'undefined' && localStorage.getItem('cached_nat_states')) ||
-                    (typeof window !== 'undefined' && sessionStorage.getItem('cached_nat_states'))
+      const saved = (typeof window !== 'undefined' && localStorage.getItem('cached_nat_states_v4')) ||
+                    (typeof window !== 'undefined' && sessionStorage.getItem('cached_nat_states_v4'))
       const parsed = saved ? JSON.parse(saved) : null
       if (parsed && parsed.length >= 30) return parsed
     } catch {}
@@ -754,15 +730,17 @@ export const NationalDashboard: React.FC = () => {
               if (
                 prev &&
                 Math.round(prev.totalAllocated || 0) === Math.round(jsonNat.data.totalAllocated || 0) &&
-                Math.round(prev.totalExpenditure || 0) === Math.round(jsonNat.data.totalExpenditure || 0)
+                Math.round(prev.totalExpenditure || 0) === Math.round(jsonNat.data.totalExpenditure || 0) &&
+                (prev.totalWorksCompleted || 0) === (jsonNat.data.totalWorksCompleted || 0) &&
+                (prev.pendingWorks || 0) === (jsonNat.data.pendingWorks || 0)
               ) {
-                return prev // Reference stability prevents Recharts animation abort
+                return prev // Reference stability prevents chart/card re-animation abort
               }
               return jsonNat.data
             })
             try {
-              localStorage.setItem('cached_nat_data', JSON.stringify(jsonNat.data))
-              sessionStorage.setItem('cached_nat_data', JSON.stringify(jsonNat.data))
+              localStorage.setItem('cached_nat_data_v4', JSON.stringify(jsonNat.data))
+              sessionStorage.setItem('cached_nat_data_v4', JSON.stringify(jsonNat.data))
             } catch {}
           }
         } catch (e) {
@@ -780,19 +758,23 @@ export const NationalDashboard: React.FC = () => {
           const fetchedStates = jsonStates.data || []
           if (fetchedStates.length > 0 && isMounted) {
             setStates((prev: any[]) => {
-              if (
-                prev &&
-                prev.length === fetchedStates.length &&
-                prev[0]?.state === fetchedStates[0]?.state &&
-                Math.round(prev[0]?.totalAllocated || 0) === Math.round(fetchedStates[0]?.totalAllocated || 0)
-              ) {
-                return prev // Reference stability prevents Recharts animation abort
+              if (prev && prev.length === fetchedStates.length) {
+                const prevByName = new Map(prev.map((s: any) => [s.state, s]))
+                const unchanged = fetchedStates.every((s: any) => {
+                  const p = prevByName.get(s.state)
+                  return p &&
+                    Math.round((p.totalAllocated || 0) / 1e6) === Math.round((s.totalAllocated || 0) / 1e6) &&
+                    Math.round((p.totalExpenditure || 0) / 1e6) === Math.round((s.totalExpenditure || 0) / 1e6)
+                })
+                if (unchanged) {
+                  return prev // Reference stability across differing API/static sort orders prevents BarChart reset
+                }
               }
               return fetchedStates
             })
             try {
-              localStorage.setItem('cached_nat_states', JSON.stringify(fetchedStates))
-              sessionStorage.setItem('cached_nat_states', JSON.stringify(fetchedStates))
+              localStorage.setItem('cached_nat_states_v4', JSON.stringify(fetchedStates))
+              sessionStorage.setItem('cached_nat_states_v4', JSON.stringify(fetchedStates))
             } catch {}
           }
         } catch (e) {
@@ -818,8 +800,8 @@ export const NationalDashboard: React.FC = () => {
               return jsonAnalytics.data
             })
             try {
-              localStorage.setItem('cached_nat_analytics', JSON.stringify(jsonAnalytics.data))
-              sessionStorage.setItem('cached_nat_analytics', JSON.stringify(jsonAnalytics.data))
+              localStorage.setItem('cached_nat_analytics_v4', JSON.stringify(jsonAnalytics.data))
+              sessionStorage.setItem('cached_nat_analytics_v4', JSON.stringify(jsonAnalytics.data))
             } catch {}
           }
         } catch (e) {
@@ -878,11 +860,13 @@ export const NationalDashboard: React.FC = () => {
   }, [sectorData])
 
   // Real yearly multi-year trend from mplads_trends.csv via /api/national/analytics
-  const yearlyTrendData = analytics?.yearlyTrends?.map((t: any) => ({
-    period: t.label || String(t.year),
-    disbursed: Math.round(t.amount / 10000000),
-    transactions: t.count
-  })) || []
+  const yearlyTrendData = React.useMemo(() => {
+    return analytics?.yearlyTrends?.map((t: any) => ({
+      period: t.label || String(t.year),
+      disbursed: Math.round(t.amount / 10000000),
+      transactions: t.count
+    })) || []
+  }, [analytics?.yearlyTrends])
 
   // Complete dataset for All 36 States & UTs
   const statesPool = React.useMemo(() => {
@@ -940,7 +924,7 @@ export const NationalDashboard: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-6">
       {/* Primary Execution Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
@@ -1376,7 +1360,7 @@ export const NationalDashboard: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-emerald-500 transition-[width] duration-700"
+                          className="h-full rounded-full bg-emerald-500"
                           style={{ width: `${Math.min(100, Math.max(3, st.expenditureRate))}%` }}
                         />
                       </div>

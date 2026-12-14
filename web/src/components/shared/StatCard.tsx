@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 import { LucideIcon, Info } from 'lucide-react'
 import { DeltaChip } from './DeltaChip'
 import { useTranslation, toNativeDigits } from '../../lib/i18n'
@@ -67,13 +67,21 @@ export const StatCard: React.FC<StatCardProps> = React.memo(({
     const targetVal = typeof numVal === 'number' ? numVal : 0
     const finalFormatted = toNativeDigits(formatStatValue(targetVal, decimals), lang)
 
+    // On initial mount the JSX already renders the exact canonical value synchronously;
+    // skip 0 -> value reset to prevent reload flash and frame drops across 8 cards.
+    if (prevNumRef.current === null) {
+      prevNumRef.current = targetVal
+      numSpanRef.current.textContent = finalFormatted
+      return
+    }
+
     // Skip animation if target value has not changed
     if (prevNumRef.current === targetVal) {
       numSpanRef.current.textContent = finalFormatted
       return
     }
 
-    const startVal = prevNumRef.current ?? 0
+    const startVal = prevNumRef.current
     prevNumRef.current = targetVal
 
     if (typeof window === 'undefined' || !window.requestAnimationFrame || targetVal === 0 || startVal === targetVal) {
@@ -81,7 +89,7 @@ export const StatCard: React.FC<StatCardProps> = React.memo(({
       return
     }
 
-    const duration = 750
+    const duration = 380
     const startTime = performance.now()
     let frameId: number
 
@@ -105,7 +113,7 @@ export const StatCard: React.FC<StatCardProps> = React.memo(({
 
     frameId = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frameId)
-  }, [value, decimals, lang])
+  }, [value, numVal, isNumeric, decimals, lang])
 
   const iconBgClasses = {
     teal: 'bg-[var(--primary-100)] text-[var(--primary-700)] border-[var(--primary-700)]/25',

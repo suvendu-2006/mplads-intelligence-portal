@@ -44,11 +44,15 @@ export function getLoadedSearchData(): SearchDataBundle | null {
  * Background preloader to warm the search chunk during browser deep idle or on input focus.
  */
 export function preloadSearchData(): void {
-  if (!loadedBundle && !searchBundlePromise) {
-    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-      (window as any).requestIdleCallback(() => loadSearchData(), { timeout: 2000 })
-    } else {
-      setTimeout(() => loadSearchData(), 1200)
+  if (!loadedBundle && !searchBundlePromise && typeof window !== 'undefined') {
+    const startLoad = () => {
+      if ('requestIdleCallback' in window) {
+        (window as any).requestIdleCallback(() => loadSearchData(), { timeout: 4000 })
+      } else {
+        loadSearchData()
+      }
     }
+    // Defer heavy 900KB+ MP/AC dataset parsing past initial dashboard paint & chart animation
+    setTimeout(startLoad, 2600)
   }
 }

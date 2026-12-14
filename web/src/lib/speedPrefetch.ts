@@ -224,17 +224,17 @@ export function initGlobalLinkPrefetcher() {
     queue.forEach((loadFn, idx) => {
       setTimeout(() => {
         if ('requestIdleCallback' in window) {
-          (window as any).requestIdleCallback(() => loadFn(), { timeout: 2500 })
+          (window as any).requestIdleCallback(() => loadFn(), { timeout: 3500 })
         } else {
           loadFn()
         }
-      }, 400 + idx * 400)
+      }, 2800 + idx * 550)
     })
   }
 
   if (document.readyState === 'complete') {
-    setTimeout(scheduleIdleWarmup, 400)
+    setTimeout(scheduleIdleWarmup, 1400)
   } else {
-    window.addEventListener('load', () => setTimeout(scheduleIdleWarmup, 400), { once: true })
+    window.addEventListener('load', () => setTimeout(scheduleIdleWarmup, 1400), { once: true })
   }
 }

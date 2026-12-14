@@ -394,7 +394,7 @@ export function warmupApiCache() {
   if (typeof window === 'undefined') return
 
   const runWarmup = () => {
-    // Proactively pre-warm core endpoints in rapid staged idle steps so link clicks render in <1ms
+    // Stagger secondary cache warmups well after initial front-page animations settle
     const endpoints = [
       '/api/states?sort=red_pct&order=desc',
       '/api/national/analytics',
@@ -404,18 +404,18 @@ export function warmupApiCache() {
     endpoints.forEach((url, idx) => {
       setTimeout(() => {
         if ('requestIdleCallback' in window) {
-          (window as any).requestIdleCallback(() => fetch(url).catch(() => {}), { timeout: 2000 })
+          (window as any).requestIdleCallback(() => fetch(url).catch(() => {}), { timeout: 3000 })
         } else {
           fetch(url).catch(() => {})
         }
-      }, 300 + idx * 350)
+      }, 1800 + idx * 450)
     })
   }
 
   if (document.readyState === 'complete') {
-    setTimeout(runWarmup, 400)
+    setTimeout(runWarmup, 1200)
   } else {
-    window.addEventListener('load', () => setTimeout(runWarmup, 400), { once: true })
+    window.addEventListener('load', () => setTimeout(runWarmup, 1200), { once: true })
   }
 }
 
