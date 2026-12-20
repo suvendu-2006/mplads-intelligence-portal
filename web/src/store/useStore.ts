@@ -1,12 +1,5 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import {
-  DEFAULT_STATE,
-  DEFAULT_STATE_DISPLAY,
-  DEFAULT_DISTRICT,
-  DEFAULT_MP_ID,
-  DEFAULT_MP_NAME
-} from '../lib/constants'
 import { clearApiCache } from '../lib/api'
 
 export type ThemeMode = 'device' | 'light' | 'dark' | 'auto'
@@ -104,13 +97,13 @@ export const DEFAULT_USER_STATE: UserState = {
   mpName: undefined
 }
 
-// Purge legacy user state from localStorage so loading defaults to 'MoSPI'
+// Purge legacy user state from localStorage so entry always initializes cleanly
 if (typeof window !== 'undefined') {
   try {
     const raw = localStorage.getItem('mplads-user-session')
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (parsed?.state?.user && (parsed.state.user.role === 'viewer' || !parsed.state.user.isAuthenticated)) {
+      if (parsed?.state?.user) {
         delete parsed.state.user
         localStorage.setItem('mplads-user-session', JSON.stringify(parsed))
       }
@@ -119,37 +112,13 @@ if (typeof window !== 'undefined') {
 }
 
 export function getInitialUserState(): UserState {
+  // Every entry/link click initializes cleanly as the Apex Authority (MoSPI);
+  // users can subsequently switch roles in-app via the role selector or Login gate.
   if (typeof window !== 'undefined') {
     try {
-      // 1. Explicit role/profile query parameters in the URL
-      const params = new URLSearchParams(window.location.search)
-      const roleParam = (params.get('role') || params.get('profile'))?.toLowerCase()
-      if (roleParam === 'user' || roleParam === 'viewer' || roleParam === 'citizen') {
-        try { sessionStorage.removeItem('satark_active_session') } catch {}
-        return {
-          role: 'viewer',
-          permissions: ['read:national', 'read:states', 'read:mps', 'read:map'],
-          sessionToken: 'default_viewer',
-          isAuthenticated: false,
-          email: 'citizen@satark.gov.in',
-          state: undefined,
-          district: undefined,
-          mpId: undefined,
-          mpName: undefined
-        }
-      }
-
-      // 2. Tab-scoped active login session
-      const raw = sessionStorage.getItem('satark_active_session')
-      if (raw) {
-        const parsed = JSON.parse(raw)
-        if (parsed && parsed.role && parsed.isAuthenticated) {
-          return parsed
-        }
-      }
+      sessionStorage.removeItem('satark_active_session')
     } catch {}
   }
-  // 3. Default profile is MoSPI (Apex Central Authority)
   return { ...DEFAULT_USER_STATE }
 }
 

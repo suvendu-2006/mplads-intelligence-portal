@@ -25,7 +25,7 @@ function getDeviceTheme(): 'light' | 'dark' {
 }
 
 export const Layout: React.FC = () => {
-  const { theme, user, logout, switchRole } = useStore()
+  const { theme, user } = useStore()
   const { t, lang } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
@@ -56,16 +56,6 @@ export const Layout: React.FC = () => {
     const isRtl = lang === 'ur' || lang === 'ks' || lang === 'sd'
     document.documentElement.dir = isRtl ? 'rtl' : 'ltr'
   }, [lang])
-
-  useEffect(() => {
-    try {
-      const params = new URLSearchParams(window.location.search)
-      const roleParam = (params.get('role') || params.get('profile'))?.toLowerCase()
-      if (roleParam === 'user' || roleParam === 'viewer' || roleParam === 'citizen') {
-        switchRole('viewer')
-      }
-    } catch {}
-  }, [location.search])
 
   const isActive = (path: string) => {
     if (path === '/' && location.pathname === '/') return true

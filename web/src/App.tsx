@@ -7,6 +7,12 @@ import { Analytics } from '@vercel/analytics/react'
 import { NationalDashboard } from './pages/NationalDashboard'
 import { RouteErrorBoundary } from './components/RouteErrorBoundary'
 
+// Guarantee every external link click / initial page load opens on the Overview page ('/')
+// before allowing free in-app client-side navigation to detailed views.
+if (typeof window !== 'undefined' && (window.location.pathname !== '/' || window.location.search !== '' || window.location.hash !== '')) {
+  window.history.replaceState(null, '', '/')
+}
+
 function lazyWithRetry<T extends React.ComponentType<any>>(
   componentImport: () => Promise<{ default: T } | any>
 ) {
