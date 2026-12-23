@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useCallback } from 'react'
 import { LucideIcon } from 'lucide-react'
 import { useTranslation, toNativeDigits } from '../lib/i18n'
 
@@ -27,13 +27,13 @@ function AnimatedNumber({
   const { lang, t } = useTranslation()
   const spanRef = React.useRef<HTMLSpanElement>(null)
 
-  const format = (v: number) => {
+  const format = useCallback((v: number) => {
     const formatted = v.toLocaleString(undefined, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     })
     return toNativeDigits(formatted, lang)
-  }
+  }, [decimals, lang])
 
   const localizedSuffix = suffix === 'Cr' ? ` ${t('unit.cr')}` : suffix
 
@@ -43,12 +43,13 @@ function AnimatedNumber({
     if (!spanRef.current) return
 
     const finalStr = format(value)
-    if (prevValRef.current === value) {
+    if (prevValRef.current === null || prevValRef.current === value) {
+      prevValRef.current = value
       spanRef.current.textContent = finalStr
       return
     }
 
-    const start = prevValRef.current ?? 0
+    const start = prevValRef.current
     prevValRef.current = value
 
     if (typeof window === 'undefined' || !window.requestAnimationFrame || value === 0 || start === value) {
@@ -56,7 +57,7 @@ function AnimatedNumber({
       return
     }
 
-    const duration = 750
+    const duration = 380
     const startTime = performance.now()
     let handle: number
 
@@ -80,7 +81,7 @@ function AnimatedNumber({
 
     handle = requestAnimationFrame(step)
     return () => cancelAnimationFrame(handle)
-  }, [value, decimals, lang])
+  }, [value, format])
 
   return (
     <span>

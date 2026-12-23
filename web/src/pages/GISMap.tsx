@@ -229,7 +229,7 @@ export const GISMap: React.FC = () => {
   const isDark = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark'
   const ramp = isDark ? palette.sequential.dark : palette.sequential.light
 
-  const getColor = (val: number, isPct: boolean) => {
+  const getColor = useCallback((val: number, isPct: boolean) => {
     if (isPct) {
       if (val >= 80) return ramp[4]
       if (val >= 60) return ramp[3]
@@ -243,7 +243,7 @@ export const GISMap: React.FC = () => {
       if (val >= 20) return ramp[1]
       return ramp[0]
     }
-  }
+  }, [ramp])
 
   const styleFeature = useCallback((feature: any) => {
     const props = feature.properties || {}
@@ -278,7 +278,7 @@ export const GISMap: React.FC = () => {
       color: isDark ? 'rgba(255, 255, 255, 0.4)' : 'rgba(30, 41, 59, 0.5)',
       fillOpacity: isIsland ? 0.95 : 0.85,
     }
-  }, [layerType, metric, isDark, ramp])
+  }, [layerType, metric, isDark, getColor])
 
   useEffect(() => {
     if (geoJsonRef.current) {

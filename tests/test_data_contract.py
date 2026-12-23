@@ -59,12 +59,13 @@ def test_three_way_reconciliation_national_states_mps():
     st_comp = int(df_st["completedWorksCount"].sum())
     assert st_comp == nat_comp, f"States completed sum ({st_comp}) != National ({nat_comp})"
 
-    # 3. Allocated Corpus
+    # 3. Allocated Corpus (live National == States sum; live cumulative allocation stays >= static MP snapshot and within +10%)
     nat_alloc = float(df_nat.iloc[0]["totalAllocated"])
     st_alloc = float(df_st["totalAllocated"].sum())
     mp_alloc = float(df_mp["allocatedAmount"].sum())
     assert pytest.approx(st_alloc, rel=1e-5) == nat_alloc
-    assert pytest.approx(mp_alloc, rel=0.01) == nat_alloc
+    assert nat_alloc >= mp_alloc * 0.99, f"Live national allocation ({nat_alloc}) fell below MP snapshot ({mp_alloc})"
+    assert nat_alloc <= mp_alloc * 1.10, f"Live national allocation ({nat_alloc}) diverged >10% from MP snapshot ({mp_alloc})"
 
     # 4. Expenditure Disbursed (live National == States sum; live cumulative spend stays >= static MP snapshot and within +25%)
     nat_exp = float(df_nat.iloc[0]["totalExpenditure"])

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
-import { palette, getThemeColor, getCategoryPalette } from '../lib/palette'
+import { palette, getCategoryPalette } from '../lib/palette'
 import { ANIMATION_CONFIG } from '../lib/animationConfig'
 import { useStore } from '../store/useStore'
 

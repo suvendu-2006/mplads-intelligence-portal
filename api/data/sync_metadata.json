@@ -2,7 +2,7 @@
   "success": true,
   "data": {
     "source": "Official MPLADS Portal API",
-    "lastUpdated": "11/12/2026",
+    "lastUpdated": "23/12/2026",
     "nextUpdate": "in 24 hours",
     "totalRecords": 294155,
     "dataQuality": 98,
@@ -12,10 +12,10 @@
       "rajyaSabhaRecords": 50129,
       "allocations": 1317,
       "expenditures": 163251,
-      "worksCompleted": 50130,
-      "worksRecommended": 146778,
+      "worksCompleted": 51539,
+      "worksRecommended": 148813,
       "mps": 788,
-      "syncDurationSeconds": 193.9
+      "syncDurationSeconds": 71.8
     }
   }
 }

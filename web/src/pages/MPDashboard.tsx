@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react'
-import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store/useStore'
 import { LoadingSkeleton } from '../components/LoadingSkeleton'
 import { FlagDossierModal, FlagDossierData } from '../components/FlagDossierModal'
@@ -14,20 +14,18 @@ import {
   Landmark,
   FileCheck2,
   AlertTriangle,
-  Lock,
   Clock,
   Coins,
   Percent,
   Layers,
   Search,
   CheckCircle2,
-  X,
   ChevronLeft,
   ChevronRight,
   PlusCircle
 } from 'lucide-react'
 import { RecommendWorkModal } from '../components/RecommendWorkModal'
-import { DEFAULT_MP_ID, DEFAULT_STATE_DISPLAY, ALL_36_STATES_AND_UTS } from '../lib/constants'
+import { ALL_36_STATES_AND_UTS } from '../lib/constants'
 import { ALL_MP_SEATS } from '../lib/allMpsData'
 import { useTranslation, translateState, translateSector } from '../lib/i18n'
 
@@ -36,8 +34,7 @@ export const MPDashboard: React.FC = () => {
   const { t, toNativeDigits: formatNum, lang } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
   const queryId = searchParams.get('id') || searchParams.get('mpId')
-  const { user, switchRole, setMpJurisdiction } = useStore()
-  const navigate = useNavigate()
+  const { user, setMpJurisdiction } = useStore()
 
   // Priority: URL route param -> URL query param -> logged-in MP's assigned mpId
   const activeMpId = paramId || queryId || (user.role === 'mp' && user.mpId && user.mpId !== 'ALL' ? user.mpId : '')
@@ -431,14 +428,6 @@ export const MPDashboard: React.FC = () => {
 
   const completedWorks = works.filter((w: any) => (w.status || '').toLowerCase().includes('completed')).length
   const ongoingWorks = Math.max(0, works.length - completedWorks)
-
-  const filteredWorks = workFilter === 'completed'
-    ? works.filter((w: any) => (w.status || '').toLowerCase().includes('completed'))
-    : workFilter === 'in_progress'
-    ? works.filter((w: any) => !(w.status || '').toLowerCase().includes('completed'))
-    : works
-
-  const isSittingMP = user.role === 'mp' && user.mpId === activeMpId
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">

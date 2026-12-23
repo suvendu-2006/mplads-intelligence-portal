@@ -12,7 +12,7 @@ import {
   Check,
   ShieldCheck
 } from 'lucide-react'
-import { useToastStore, ToastType, ActionModalData } from '../../store/useToastStore'
+import { useToastStore, ToastType } from '../../store/useToastStore'
 
 export const GlobalNotificationContainer: React.FC = () => {
   const { toasts, dismissToast, actionModal, closeActionModal } = useToastStore()

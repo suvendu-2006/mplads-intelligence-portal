@@ -20,7 +20,6 @@ import {
   Landmark,
   Search,
   ArrowRight,
-  RotateCcw,
   MapPin,
   TrendingUp,
   Users,

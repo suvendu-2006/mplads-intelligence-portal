@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { PieChart, Pie, Cell, ResponsiveContainer, Sector } from 'recharts'
 import { useChartTheme } from '../../hooks/useChartTheme'
 import { ANIMATION_CONFIG } from '../../lib/animationConfig'
@@ -26,24 +26,25 @@ const AnimatedCenterTotal: React.FC<{
   const spanRef = useRef<HTMLSpanElement>(null)
   const prevValRef = useRef<number | null>(null)
 
-  const formatText = (val: number) => {
+  const formatText = useCallback((val: number) => {
     if (formatter === 'percent') return `${val.toFixed(1)}%`
     if (formatter === 'number') return Math.round(val).toLocaleString('en-IN')
     if (Math.abs(val) < 100000) return `₹${val.toLocaleString('en-IN', { maximumFractionDigits: 1 })} Cr`
     return `₹${fmtCrore(val, 2)} Cr`
-  }
+  }, [formatter])
 
   useEffect(() => {
     if (!spanRef.current) return
     const el = spanRef.current
     const finalStr = formatText(value)
 
-    if (prevValRef.current === value) {
+    if (prevValRef.current === null || prevValRef.current === value) {
+      prevValRef.current = value
       el.textContent = finalStr
       return
     }
 
-    const startVal = prevValRef.current ?? 0
+    const startVal = prevValRef.current
     prevValRef.current = value
 
     if (typeof window === 'undefined' || !window.requestAnimationFrame || value === 0 || startVal === value) {
@@ -51,7 +52,7 @@ const AnimatedCenterTotal: React.FC<{
       return
     }
 
-    const duration = 750
+    const duration = 380
     const start = performance.now()
     let frameId: number
 
@@ -73,7 +74,7 @@ const AnimatedCenterTotal: React.FC<{
 
     frameId = requestAnimationFrame(render)
     return () => cancelAnimationFrame(frameId)
-  }, [value, formatter])
+  }, [value, formatText])
 
   return <span ref={spanRef}>{formatText(value)}</span>
 }

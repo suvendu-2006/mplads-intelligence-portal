@@ -65,7 +65,7 @@ const ROLES = [
 ]
 
 export const SwitchRoleDropdown: React.FC = () => {
-  const { user, logout, switchRole } = useStore()
+  const { user, switchRole } = useStore()
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [isOpen, setIsOpen] = useState(false)

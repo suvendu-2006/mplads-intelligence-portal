@@ -10,9 +10,7 @@ import {
   Sparkles,
   MapPin,
   Building2,
-  Layers,
-  IndianRupee,
-  Clock
+  IndianRupee
 } from 'lucide-react'
 import { useTranslation, translateState } from '../lib/i18n'
 import { useToastStore } from '../store/useToastStore'
@@ -74,7 +72,7 @@ export const RecommendWorkModal: React.FC<RecommendWorkModalProps> = ({
   unspentBalance = 50000000,
   onWorkRecommended,
 }) => {
-  const { t, formatNum, lang } = useTranslation()
+  const { t, lang } = useTranslation()
   const { showToast } = useToastStore()
 
   const defaultDistrict = (constituency || 'Varanasi').toUpperCase()
@@ -82,7 +80,7 @@ export const RecommendWorkModal: React.FC<RecommendWorkModalProps> = ({
   const [workTitle, setWorkTitle] = useState('')
   const [category, setCategory] = useState(CATEGORIES[0].id)
   const [cost, setCost] = useState('2500000')
-  const [district, setDistrict] = useState(defaultDistrict)
+  const [district] = useState(defaultDistrict)
   const [location, setLocation] = useState('')
   const [agency, setAgency] = useState(`District Magistrate & Collector, ${defaultDistrict}`)
   const [priority, setPriority] = useState<'Normal' | 'High' | 'Aspirational'>('Normal')
@@ -171,7 +169,7 @@ export const RecommendWorkModal: React.FC<RecommendWorkModalProps> = ({
       } else {
         throw new Error('API server returned error')
       }
-    } catch (err) {
+    } catch {
       // Local graceful fallback if API is unreachable
       const mockId = Math.floor(310000 + Math.random() * 9000)
       const fallbackRec = {

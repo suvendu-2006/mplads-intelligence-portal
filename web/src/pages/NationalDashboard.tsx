@@ -683,22 +683,22 @@ export const NationalDashboard: React.FC = () => {
   const { t, lang } = useTranslation()
   const [national, setNational] = useState<any>(() => {
     try {
-      const saved = (typeof window !== 'undefined' && localStorage.getItem('cached_nat_data_v4')) ||
-                    (typeof window !== 'undefined' && sessionStorage.getItem('cached_nat_data_v4'))
+      const saved = (typeof window !== 'undefined' && localStorage.getItem('cached_nat_data_v5')) ||
+                    (typeof window !== 'undefined' && sessionStorage.getItem('cached_nat_data_v5'))
       return saved ? JSON.parse(saved) : DEFAULT_NATIONAL
     } catch { return DEFAULT_NATIONAL }
   })
   const [analytics, setAnalytics] = useState<any>(() => {
     try {
-      const saved = (typeof window !== 'undefined' && localStorage.getItem('cached_nat_analytics_v4')) ||
-                    (typeof window !== 'undefined' && sessionStorage.getItem('cached_nat_analytics_v4'))
+      const saved = (typeof window !== 'undefined' && localStorage.getItem('cached_nat_analytics_v5')) ||
+                    (typeof window !== 'undefined' && sessionStorage.getItem('cached_nat_analytics_v5'))
       return saved ? JSON.parse(saved) : DEFAULT_ANALYTICS
     } catch { return DEFAULT_ANALYTICS }
   })
   const [states, setStates] = useState<any[]>(() => {
     try {
-      const saved = (typeof window !== 'undefined' && localStorage.getItem('cached_nat_states_v4')) ||
-                    (typeof window !== 'undefined' && sessionStorage.getItem('cached_nat_states_v4'))
+      const saved = (typeof window !== 'undefined' && localStorage.getItem('cached_nat_states_v5')) ||
+                    (typeof window !== 'undefined' && sessionStorage.getItem('cached_nat_states_v5'))
       const parsed = saved ? JSON.parse(saved) : null
       if (parsed && parsed.length >= 30) return parsed
     } catch {}
@@ -739,8 +739,8 @@ export const NationalDashboard: React.FC = () => {
               return jsonNat.data
             })
             try {
-              localStorage.setItem('cached_nat_data_v4', JSON.stringify(jsonNat.data))
-              sessionStorage.setItem('cached_nat_data_v4', JSON.stringify(jsonNat.data))
+              localStorage.setItem('cached_nat_data_v5', JSON.stringify(jsonNat.data))
+              sessionStorage.setItem('cached_nat_data_v5', JSON.stringify(jsonNat.data))
             } catch {}
           }
         } catch (e) {
@@ -773,8 +773,8 @@ export const NationalDashboard: React.FC = () => {
               return fetchedStates
             })
             try {
-              localStorage.setItem('cached_nat_states_v4', JSON.stringify(fetchedStates))
-              sessionStorage.setItem('cached_nat_states_v4', JSON.stringify(fetchedStates))
+              localStorage.setItem('cached_nat_states_v5', JSON.stringify(fetchedStates))
+              sessionStorage.setItem('cached_nat_states_v5', JSON.stringify(fetchedStates))
             } catch {}
           }
         } catch (e) {
@@ -800,8 +800,8 @@ export const NationalDashboard: React.FC = () => {
               return jsonAnalytics.data
             })
             try {
-              localStorage.setItem('cached_nat_analytics_v4', JSON.stringify(jsonAnalytics.data))
-              sessionStorage.setItem('cached_nat_analytics_v4', JSON.stringify(jsonAnalytics.data))
+              localStorage.setItem('cached_nat_analytics_v5', JSON.stringify(jsonAnalytics.data))
+              sessionStorage.setItem('cached_nat_analytics_v5', JSON.stringify(jsonAnalytics.data))
             } catch {}
           }
         } catch (e) {

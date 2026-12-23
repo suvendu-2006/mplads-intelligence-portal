@@ -1,6 +1,4 @@
 import React, { useEffect, useState, useMemo } from 'react'
-import { Link } from 'react-router-dom'
-import { useStore } from '../store/useStore'
 import { LoadingSkeleton } from '../components/LoadingSkeleton'
 import { EmptyState } from '../components/shared'
 import { StateOverviewCard } from '../components/StateOverviewCard'
@@ -15,8 +13,7 @@ import { STATE_DISTRICTS_MAP } from '../lib/stateDistricts'
 import { useTranslation } from '../lib/i18n'
 
 export const BrowseStates: React.FC = () => {
-  const { user } = useStore()
-  const { t, toNativeDigits: formatNum } = useTranslation()
+  const { t } = useTranslation()
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState<string>('rank')
   const [order, setOrder] = useState<'asc' | 'desc'>('asc')
@@ -24,8 +21,8 @@ export const BrowseStates: React.FC = () => {
 
   const [statesData, setStatesData] = useState<StateOverviewItem[]>(() => {
     try {
-      const saved = (typeof window !== 'undefined' && localStorage.getItem('cached_all_36_states')) ||
-                    (typeof window !== 'undefined' && sessionStorage.getItem('cached_all_36_states'))
+      const saved = (typeof window !== 'undefined' && localStorage.getItem('cached_all_36_states_v2')) ||
+                    (typeof window !== 'undefined' && sessionStorage.getItem('cached_all_36_states_v2'))
       if (saved) {
         const parsed = JSON.parse(saved)
         if (Array.isArray(parsed) && parsed.length > 0) return parsed
@@ -33,7 +30,7 @@ export const BrowseStates: React.FC = () => {
     } catch {}
     return ALL_36_STATES_OVERVIEW
   })
-  const [loading, setLoading] = useState(false)
+  const [loading] = useState(false)
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -62,8 +59,8 @@ export const BrowseStates: React.FC = () => {
             })
             setStatesData(merged)
             try {
-              localStorage.setItem('cached_all_36_states', JSON.stringify(merged))
-              sessionStorage.setItem('cached_all_36_states', JSON.stringify(merged))
+              localStorage.setItem('cached_all_36_states_v2', JSON.stringify(merged))
+              sessionStorage.setItem('cached_all_36_states_v2', JSON.stringify(merged))
             } catch {}
           }
         }

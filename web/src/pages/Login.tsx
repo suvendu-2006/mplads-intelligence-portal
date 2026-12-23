@@ -121,8 +121,8 @@ export const Login: React.FC = () => {
   const [searchParams] = useSearchParams()
   const initialRole = searchParams.get('role') || 'viewer'
   const redirectTarget = searchParams.get('redirect') || ''
-  const { login, logout, switchRole, user, setMpJurisdiction } = useStore()
-  const { t, lang } = useTranslation()
+  const { login, switchRole, setMpJurisdiction } = useStore()
+  const { lang } = useTranslation()
 
   const [selectedRole, setSelectedRole] = useState<string>(() => {
     const valid = PERSONAS.some((p) => p.role === initialRole)

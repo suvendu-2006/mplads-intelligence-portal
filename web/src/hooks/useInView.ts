@@ -11,17 +11,13 @@ export function useInView<T extends HTMLElement = HTMLDivElement>(
 ) {
   const { threshold = 0.15, rootMargin = '0px 0px -40px 0px', once = true } = options
   const ref = useRef<T>(null)
-  const [isInView, setIsInView] = useState(false)
+  const [isInView, setIsInView] = useState(
+    () => typeof window === 'undefined' || !('IntersectionObserver' in window)
+  )
 
   useEffect(() => {
     const element = ref.current
-    if (!element) return
-
-    // Fallback for environments where IntersectionObserver is unavailable
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
-      setIsInView(true)
-      return
-    }
+    if (!element || typeof window === 'undefined' || !('IntersectionObserver' in window)) return
 
     const observer = new IntersectionObserver(
       ([entry]) => {

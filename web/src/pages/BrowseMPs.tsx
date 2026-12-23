@@ -3,12 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { LoadingSkeleton } from '../components/LoadingSkeleton'
 import { EmptyState } from '../components/shared'
 import { ALL_MP_SEATS } from '../lib/allMpsData'
-import { findAssemblyConstituencies, ASSEMBLY_CONSTITUENCIES } from '../lib/assemblyConstituencies'
+import { findAssemblyConstituencies } from '../lib/assemblyConstituencies'
 import { useStore } from '../store/useStore'
 import {
   Users,
   Search,
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
   Landmark,

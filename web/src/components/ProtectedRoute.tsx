@@ -2,7 +2,6 @@ import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useStore } from '../store/useStore'
 import { Lock, ShieldAlert, ArrowRight, UserCheck } from 'lucide-react'
-import { useTranslation } from '../lib/i18n'
 import { BackButton } from './BackButton'
 
 interface Props {
@@ -14,7 +13,6 @@ interface Props {
 export const ProtectedRoute: React.FC<Props> = ({ allowedRoles, roleName, children }) => {
   const { user } = useStore()
   const location = useLocation()
-  const { t } = useTranslation()
 
   const isAllowed = user.isAuthenticated && allowedRoles.includes(user.role)
 

@@ -29,7 +29,7 @@ const inFlightRequests = new Map<string, Promise<CacheRecord | Response>>()
 let activeTokenSyncPromise: Promise<string | null> | null = null
 
 const STALE_TTL_MS = 300000 // 5 minutes high-speed stale-while-revalidate window
-const CACHE_VERSION = 'v4_20261211'
+const CACHE_VERSION = 'v5_20261223'
 const SESSION_CACHE_PREFIX = `satark_swr_${CACHE_VERSION}_`
 
 function isValidCacheRecord(obj: any): obj is CacheRecord {
