@@ -110,7 +110,10 @@ async function fetchAndCache(
   cacheKey: string,
   originalFetch: typeof window.fetch
 ): Promise<CacheRecord | Response> {
-  const response = await originalFetch(input, init)
+  const response = await originalFetch(input, {
+    ...init,
+    cache: init.cache ?? 'no-cache',
+  })
   if (response.ok) {
     try {
       const cloned = response.clone()
