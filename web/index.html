@@ -23,9 +23,9 @@
       (function() {
         try {
           window.__EARLY_DATA__ = {
-            national: fetch('/api/national').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
-            states: fetch('/api/states?sort=red_pct&order=desc').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
-            analytics: fetch('/api/national/analytics').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
+            national: fetch('/api/national?v=20261223', { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
+            states: fetch('/api/states?sort=red_pct&order=desc', { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
+            analytics: fetch('/api/national/analytics', { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
           };
         } catch (e) {}
       })();

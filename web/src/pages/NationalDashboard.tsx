@@ -721,8 +721,8 @@ export const NationalDashboard: React.FC = () => {
       const fetchNat = async () => {
         try {
           const resNat = await (early?.national
-            ? early.national.then((data: any) => data ? { ok: true, json: async () => data } : fetch('/api/national'))
-            : fetch('/api/national'))
+            ? early.national.then((data: any) => data ? { ok: true, json: async () => data } : fetch('/api/national?v=20261223'))
+            : fetch('/api/national?v=20261223'))
           if (!isMounted || !resNat.ok) return
           const jsonNat = await resNat.json()
           if (jsonNat.data && isMounted) {

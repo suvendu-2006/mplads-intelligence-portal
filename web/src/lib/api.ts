@@ -442,7 +442,7 @@ export async function apiFetch<T = any>(endpoint: string, options?: RequestInit)
 export async function pingBackend(): Promise<{ online: boolean; latencyMs: number }> {
   const t0 = performance.now()
   try {
-    const res = await fetch('/api/national', { method: 'GET' })
+    const res = await fetch('/api/national?v=20261223', { method: 'GET' })
     const latencyMs = Math.round(performance.now() - t0)
     return { online: res.ok, latencyMs }
   } catch {

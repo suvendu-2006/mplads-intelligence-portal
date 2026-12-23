@@ -60,7 +60,7 @@ export const MyState: React.FC = () => {
   const [actionNotice, setActionNotice] = useState<string | null>(null)
 
   useEffect(() => {
-    fetch('/api/national')
+    fetch('/api/national?v=20261223')
       .then(r => r.json())
       .then(j => { if (j?.data) setNationalMeta(j.data) })
       .catch(() => {})

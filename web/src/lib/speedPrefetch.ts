@@ -126,7 +126,7 @@ function prefetchApiForPath(path: string) {
   } else if (path === '/district-dashboard' || path === '/districts' || path === '/district' || path === '/district-console') {
     apiUrl = '/api/districts?page=1&page_size=50&sort=total_works&order=desc'
   } else if (path === '/' || path === '/my-state' || path === '/state-console') {
-    apiUrl = '/api/national'
+    apiUrl = '/api/national?v=20261223'
   } else {
     // Parameterized paths
     const stateMatch = path.match(/^\/states?\/([^/]+)/)
