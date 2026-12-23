@@ -81,10 +81,10 @@ async def add_performance_cache_headers(request: Request, call_next):
                 response.headers["Vary"] = "x-role, x-state, x-district, x-mp-id, Authorization, Cookie"
             else:
                 if not response.headers.get("Cache-Control"):
-                    if path.startswith("/api/map/") or path.startswith("/api/meta"):
+                    if path.startswith("/api/map/"):
                         response.headers["Cache-Control"] = "public, max-age=7200, s-maxage=604800, stale-while-revalidate=2592000"
                     else:
-                        response.headers["Cache-Control"] = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+                        response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
                 # Public endpoints vary only on Accept-Encoding so Vercel Edge CDN caches globally for all users
                 response.headers["Vary"] = "Accept-Encoding"
     elif request.method in ["POST", "PUT", "DELETE", "PATCH"]:
