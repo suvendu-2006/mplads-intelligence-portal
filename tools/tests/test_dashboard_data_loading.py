@@ -4,7 +4,7 @@ Unit test for Streamlit dashboard data loading and return signatures.
 
 import pandas as pd
 from unittest.mock import patch
-from app import load_dashboard_data, DashboardData
+from tools.scripts.app import load_dashboard_data, DashboardData
 
 
 def test_dashboard_data_loading_signature():
@@ -28,7 +28,7 @@ def test_dashboard_data_loading_empty_database(isolated_test_db):
     session, engine = isolated_test_db
     func = getattr(load_dashboard_data, "__wrapped__", load_dashboard_data)
 
-    with patch("app.SessionLocal", return_value=session):
+    with patch("tools.scripts.app.SessionLocal", return_value=session):
         data = func()
         assert isinstance(data, DashboardData)
         metrics, df_anom, df_ent, df_works, df_rq, df_preds, last_run_time = data

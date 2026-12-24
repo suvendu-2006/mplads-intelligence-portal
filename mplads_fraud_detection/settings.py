@@ -72,7 +72,7 @@ class Settings(BaseSettings):
                 raise ValueError("DEMO_MODE cannot be enabled in production")
 
         if self.ML_PREDICTIONS_ENABLED is True:
-            model_path = "artifacts/approved_fraud_model_v1.pkl"
+            model_path = "tools/artifacts/approved_fraud_model_v1.pkl"
             if not os.path.exists(model_path):
                 raise ValueError(
                     "ML_PREDICTIONS_ENABLED=true requires an approved model. "

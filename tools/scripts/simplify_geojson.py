@@ -11,7 +11,7 @@ import os
 import sys
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 
 def point_to_line_distance(p, a, b):
     px, py = p[0], p[1]

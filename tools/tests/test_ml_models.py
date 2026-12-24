@@ -15,7 +15,7 @@ from mplads_fraud_detection.models.calibration import calculate_expected_calibra
 
 def test_ml_training_script_is_gated():
     """Verify that training script exits with code 1 and gating error."""
-    res = subprocess.run([sys.executable, "scripts/train_model.py"], capture_output=True, text=True)
+    res = subprocess.run([sys.executable, "tools/scripts/train_model.py"], capture_output=True, text=True)
     assert res.returncode == 1
     assert "ML system gated until 300+ verified labels collected" in res.stdout
 

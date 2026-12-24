@@ -7,11 +7,11 @@ echo "================================================================="
 
 # [1/16] Security: No hardcoded credentials
 echo "[1/16] Security: Checking for hardcoded credentials..."
-if git grep --quiet -i "ChangeMe123" -- ":!tests/acceptance_tests.sh"; then
+if git grep --quiet -i "ChangeMe123" -- ":!tools/tests/acceptance_tests.sh"; then
     echo "  ✗ FAIL: Hardcoded credentials found"
     exit 1
 fi
-if git grep --quiet "9f8e7d6c5b4a3f2e1d0c" -- ":!tests/acceptance_tests.sh"; then
+if git grep --quiet "9f8e7d6c5b4a3f2e1d0c" -- ":!tools/tests/acceptance_tests.sh"; then
     echo "  ✗ FAIL: Default SECRET_KEY found"
     exit 1
 fi
@@ -73,7 +73,7 @@ print(f'  ✓ PASS: {work_count:,} works with complete lineage, {dataset_count} 
 
 # [4/16] Pandera Validation
 echo "[4/16] Testing data validation and quarantine routing..."
-$PYTEST tests/test_data_validation.py -v --tb=short
+$PYTEST tools/tests/test_data_validation.py -v --tb=short
 
 # [5/16] Anti-Synthetic & Test Contamination Audit
 echo "[5/16] Verifying zero synthetic records and zero test/demo audit labels..."
@@ -102,13 +102,13 @@ session.close()
 
 # [6/16] Server-Side RBAC
 echo "[6/16] Testing server-side authorization enforcement..."
-$PYTEST tests/test_rbac_server_side.py -v --tb=short
+$PYTEST tools/tests/test_rbac_server_side.py -v --tb=short
 
 # [7/16] Alembic Idempotency
 echo "[7/16] Testing Alembic migration idempotency..."
-DATABASE_URL=sqlite:///test_migration.db $ALEMBIC upgrade head > /dev/null 2>&1
-DATABASE_URL=sqlite:///test_migration.db $ALEMBIC downgrade base > /dev/null 2>&1
-DATABASE_URL=sqlite:///test_migration.db $ALEMBIC upgrade head > /dev/null 2>&1
+DATABASE_URL=sqlite:///test_migration.db $ALEMBIC -c tools/migrations/alembic.ini upgrade head > /dev/null 2>&1
+DATABASE_URL=sqlite:///test_migration.db $ALEMBIC -c tools/migrations/alembic.ini downgrade base > /dev/null 2>&1
+DATABASE_URL=sqlite:///test_migration.db $ALEMBIC -c tools/migrations/alembic.ini upgrade head > /dev/null 2>&1
 rm -f test_migration.db
 echo "  ✓ PASS: Migrations are idempotent"
 
@@ -135,62 +135,62 @@ print(f'  ✓ PASS: {len(DETECTOR_REGISTRY)} detectors registered')
 
 # [10/16] Documentation & Dependencies Lockfile
 echo "[10/16] Verifying documentation, lockfile, and package declarations..."
-test -f docs/ROLLBACK.md || { echo "Missing ROLLBACK.md"; exit 1; }
-test -f docs/USER_GUIDE.md || { echo "Missing USER_GUIDE.md"; exit 1; }
-test -f docs/RETENTION_POLICY.md || { echo "Missing RETENTION_POLICY.md"; exit 1; }
+test -f tools/docs/ROLLBACK.md || { echo "Missing ROLLBACK.md"; exit 1; }
+test -f tools/docs/USER_GUIDE.md || { echo "Missing USER_GUIDE.md"; exit 1; }
+test -f tools/docs/RETENTION_POLICY.md || { echo "Missing RETENTION_POLICY.md"; exit 1; }
 test -f .env.example || { echo "Missing .env.example"; exit 1; }
 test -f pyproject.toml || { echo "Missing pyproject.toml"; exit 1; }
 test -f requirements.lock || { echo "Missing requirements.lock"; exit 1; }
 
 grep -q "pydantic-settings" pyproject.toml || { echo "FAIL: pydantic-settings missing from pyproject.toml"; exit 1; }
-grep -q "Flagged records require verification and are not fraud findings" docs/USER_GUIDE.md || { echo "FAIL: Missing disclaimer in USER_GUIDE.md"; exit 1; }
+grep -q "Flagged records require verification and are not fraud findings" tools/docs/USER_GUIDE.md || { echo "FAIL: Missing disclaimer in USER_GUIDE.md"; exit 1; }
 echo "  ✓ PASS: All documentation, lockfile, and dependency declarations verified"
 
 # [11/16] P0-1: Pipeline RBAC on Initial Run
 echo "[11/16] Verifying initial pipeline RBAC enforcement..."
-grep -q 'st.session_state.get("role") != "Admin"' app.py || { echo "FAIL: Missing role check on uninitialized pipeline"; exit 1; }
-grep -q '@require_role("Admin")' app.py || { echo "FAIL: Missing require_role Admin on initial pipeline"; exit 1; }
+grep -q 'st.session_state.get("role") != "Admin"' tools/scripts/app.py || { echo "FAIL: Missing role check on uninitialized pipeline"; exit 1; }
+grep -q '@require_role("Admin")' tools/scripts/app.py || { echo "FAIL: Missing require_role Admin on initial pipeline"; exit 1; }
 echo "  ✓ PASS: Uninitialized pipeline run strictly gated behind Admin role"
 
 # [12/16] P0-2: Dual-Review Label Workflow & Cryptographic Evidence Validation
 echo "[12/16] Verifying dual-review workflow and cryptographic evidence verification..."
-$PYTEST tests/test_label_approval_workflow.py -v --tb=short
+$PYTEST tools/tests/test_label_approval_workflow.py -v --tb=short
 
 # [13/16] P0-4: Docker Migration Runner
 echo "[13/16] Verifying Docker migration runner and entrypoint..."
-test -x docker-entrypoint.sh || { echo "FAIL: docker-entrypoint.sh missing or not executable"; exit 1; }
-grep -q "alembic upgrade head" docker-entrypoint.sh || { echo "FAIL: Entrypoint does not run alembic upgrade head"; exit 1; }
+test -x tools/docker/docker-entrypoint.sh || { echo "FAIL: docker-entrypoint.sh missing or not executable"; exit 1; }
+grep -q "upgrade head" tools/docker/docker-entrypoint.sh || { echo "FAIL: Entrypoint does not run alembic upgrade head"; exit 1; }
 grep -q "ENTRYPOINT" Dockerfile || { echo "FAIL: Dockerfile missing ENTRYPOINT"; exit 1; }
 grep -q "requirements.lock" Dockerfile || { echo "FAIL: Dockerfile missing requirements.lock"; exit 1; }
 echo "  ✓ PASS: Docker entrypoint and reproducible lockfile builds verified"
 
 # [14/16] P0-5: Docker Security
 echo "[14/16] Verifying Docker security configuration..."
-if grep -q "DB_PASSWORD:-" docker-compose.yml; then
+if grep -q "DB_PASSWORD:-" tools/docker/docker-compose.yml; then
     echo "  ✗ FAIL: Hardcoded fallback password found in docker-compose.yml"
     exit 1
 fi
-if grep -q "5432:5432" docker-compose.yml; then
+if grep -q "5432:5432" tools/docker/docker-compose.yml; then
     echo "  ✗ FAIL: PostgreSQL port 5432 publicly exposed in docker-compose.yml"
     exit 1
 fi
-test -x check_env.sh || { echo "FAIL: check_env.sh missing or not executable"; exit 1; }
+test -x tools/docker/check_env.sh || { echo "FAIL: check_env.sh missing or not executable"; exit 1; }
 echo "  ✓ PASS: Docker configuration secured (private network, no fallback passwords)"
 
 # [15/16] P0-3: ML Quarantine
 echo "[15/16] Verifying ML quarantine..."
-if test -f scripts/train_and_evaluate_model.py; then
-    echo "  ✗ FAIL: scripts/train_and_evaluate_model.py not quarantined"
+if test -f tools/scripts/train_and_evaluate_model.py; then
+    echo "  ✗ FAIL: tools/scripts/train_and_evaluate_model.py not quarantined"
     exit 1
 fi
 if test -f mplads_fraud_detection/models/ensemble.py; then
     echo "  ✗ FAIL: mplads_fraud_detection/models/ensemble.py not quarantined"
     exit 1
 fi
-test -f scripts/train_model.py || { echo "FAIL: scripts/train_model.py placeholder missing"; exit 1; }
+test -f tools/scripts/train_model.py || { echo "FAIL: tools/scripts/train_model.py placeholder missing"; exit 1; }
 $PYTHON -c "
 import subprocess, sys
-res = subprocess.run([sys.executable, 'scripts/train_model.py'], capture_output=True, text=True)
+res = subprocess.run([sys.executable, 'tools/scripts/train_model.py'], capture_output=True, text=True)
 assert res.returncode == 1, 'train_model.py did not exit with code 1'
 assert 'gated until 300+ verified labels' in res.stdout, 'Missing gating error message'
 "
@@ -198,7 +198,7 @@ echo "  ✓ PASS: Premature ML code quarantined; training script gated"
 
 # [16/16] Staging Smoke Test: PostgreSQL TLS Connectivity & Migration Validation
 echo "[16/16] Executing Staging Smoke Test (PostgreSQL TLS & Migration DDL)..."
-./tests/staging_smoke_test.sh
+./tools/tests/staging_smoke_test.sh
 
 echo ""
 echo "================================================================="

@@ -40,7 +40,7 @@ jobs:
         elif [ -f "api/mplads_dev.db" ] && [ ! -f "mplads_dev.db" ]; then
           cp api/mplads_dev.db mplads_dev.db
         fi
-        alembic upgrade head
+        alembic -c tools/migrations/alembic.ini upgrade head
         mkdir -p web/dist
         if [ -f "web/index.html" ] && [ ! -f "web/dist/index.html" ]; then
           cp web/index.html web/dist/index.html
@@ -48,11 +48,11 @@ jobs:
 
     - name: Run Pytest Suite
       run: |
-        pytest -v tests/ -m "not slow"
+        pytest -v tools/tests/ -m "not slow"
 
     - name: Run Full Acceptance Gate
       run: |
-        bash tests/acceptance_tests.sh
+        bash tools/tests/acceptance_tests.sh
 
   frontend-quality:
     runs-on: ubuntu-latest

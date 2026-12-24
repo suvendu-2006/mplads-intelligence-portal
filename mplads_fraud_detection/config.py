@@ -9,7 +9,7 @@ from pathlib import Path
 # Base directories
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
-ARTIFACTS_DIR = BASE_DIR / "artifacts"
+ARTIFACTS_DIR = BASE_DIR / "tools" / "artifacts"
 MODELS_DIR = ARTIFACTS_DIR / "models"
 
 if not os.getenv("VERCEL"):

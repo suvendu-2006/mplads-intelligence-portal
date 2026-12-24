@@ -50,11 +50,11 @@ data/evidence/*
 !data/evidence/.gitkeep
 
 # Heavy ML Models & Quarantine
-artifacts/*.pkl
-artifacts/*.h5
-artifacts/*.joblib
+tools/artifacts/*.pkl
+tools/artifacts/*.h5
+tools/artifacts/*.joblib
 quarantine/
-archive/
+tools/archive/
 
 # Python build artifacts
 __pycache__/

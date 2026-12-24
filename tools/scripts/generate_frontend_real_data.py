@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = ROOT / "data"
 WEB_LIB_DIR = ROOT / "web" / "src" / "lib"
 

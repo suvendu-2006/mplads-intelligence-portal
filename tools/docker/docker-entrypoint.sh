@@ -2,8 +2,8 @@
 set -e
 
 echo "🔧 Validating container environment..."
-if [ -f /app/check_env.sh ]; then
-    /app/check_env.sh || exit 1
+if [ -f /app/tools/docker/check_env.sh ]; then
+    /app/tools/docker/check_env.sh || exit 1
 fi
 
 if [ ! -f /app/mplads_dev.db ] && [ -f /app/api/mplads_dev.db.gz ]; then
@@ -13,7 +13,7 @@ if [ ! -f /app/mplads_dev.db ] && [ -f /app/api/mplads_dev.db.gz ]; then
 fi
 
 echo "🔧 Running database migrations..."
-alembic upgrade head
+alembic -c /app/tools/migrations/alembic.ini upgrade head
 
 if [ $? -ne 0 ]; then
     echo "❌ Migration failed. Exiting."
@@ -25,4 +25,4 @@ echo "⏳ Waiting for database to be fully ready..."
 sleep 2
 
 echo "🚀 Starting Streamlit application..."
-exec streamlit run app.py --server.port=8501 --server.address=0.0.0.0
+exec streamlit run tools/scripts/app.py --server.port=8501 --server.address=0.0.0.0

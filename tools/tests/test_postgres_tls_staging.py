@@ -49,7 +49,7 @@ def test_alembic_offline_postgresql_migration_dry_run(monkeypatch, capsys):
     pg_url = "postgresql+psycopg2://mplads_user:secret@db.internal:5432/mplads_prod?sslmode=require"
     monkeypatch.setenv("DATABASE_URL", pg_url)
 
-    cfg = Config("alembic.ini")
+    cfg = Config("tools/migrations/alembic.ini")
 
     # Dry-run SQL generation from base to head against PostgreSQL dialect
     command.upgrade(cfg, "head", sql=True)

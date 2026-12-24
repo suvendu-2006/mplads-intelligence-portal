@@ -9,7 +9,7 @@ STAGING_PORT=5433
 STAGING_DB="mplads_staging"
 STAGING_USER="mplads_staging_user"
 STAGING_PASS="StagingSecurePassword123!"
-CERT_DIR="$(pwd)/tests/staging_certs"
+CERT_DIR="$(pwd)/tools/tests/staging_certs"
 
 PYTHON="${PYTHON:-python3}"
 if [ -f .venv/bin/python3 ]; then
@@ -73,7 +73,7 @@ if [ "$DOCKER_ACTIVE" = true ]; then
     STAGING_DATABASE_URL="postgresql+psycopg2://${STAGING_USER}:${STAGING_PASS}@localhost:${STAGING_PORT}/${STAGING_DB}?sslmode=require"
 
     echo "  • Running Alembic migrations against fresh TLS-enabled PostgreSQL..."
-    DATABASE_URL="$STAGING_DATABASE_URL" $ALEMBIC upgrade head
+    DATABASE_URL="$STAGING_DATABASE_URL" $ALEMBIC -c tools/migrations/alembic.ini upgrade head
 
     echo "  • Verifying encrypted TLS connection and database schema..."
     DATABASE_URL="$STAGING_DATABASE_URL" $PYTHON -c "
@@ -98,7 +98,7 @@ with engine.connect() as conn:
 else
     echo "ℹ️  Docker daemon not active on local host (macOS development environment)."
     echo "   Executing automated PostgreSQL TLS enforcement & offline DDL compiler test..."
-    $PYTEST -v tests/test_postgres_tls_staging.py --tb=short
+    $PYTEST -v tools/tests/test_postgres_tls_staging.py --tb=short
     echo "  ✓ PASS: PostgreSQL TLS parameter enforcement and complete DDL compilation verified!"
 fi
 

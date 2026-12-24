@@ -6,7 +6,7 @@ from alembic import context
 from dotenv import load_dotenv
 
 # Add project root to sys.path
-sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 load_dotenv()
 

@@ -56,15 +56,20 @@ api/mplads_dev.db
 # Caches & Model Artifacts
 *.pkl
 *.joblib
-!artifacts/models/*.joblib
+!tools/artifacts/models/*.joblib
 *.h5
 artifacts/*.pkl
+tools/artifacts/*.pkl
 artifacts/*.log
+tools/artifacts/*.log
 artifacts/*test*
+tools/artifacts/*test*
 artifacts/audit_ground_truth_sample.csv
+tools/artifacts/audit_ground_truth_sample.csv
 artifacts/metrics_*.json
-!artifacts/metrics_master_snapshot_v1.json
-!artifacts/raw_data_manifest.json
+tools/artifacts/metrics_*.json
+!tools/artifacts/metrics_master_snapshot_v1.json
+!tools/artifacts/raw_data_manifest.json
 
 
 # IDE & OS files
